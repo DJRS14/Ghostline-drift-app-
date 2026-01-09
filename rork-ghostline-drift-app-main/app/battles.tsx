@@ -848,6 +848,123 @@ export default function BattlesScreen() {
         </View>
       </Modal>
 
+      {/* Battle Results Modal */}
+      <Modal
+        visible={showBattleResultsModal}
+        transparent
+        animationType="fade"
+        onRequestClose={async () => {
+          if (battleResult) {
+            try {
+              await markBattleResultsViewed(battleResult.id);
+            } catch (error) {
+              log.error('Failed to mark results viewed', error);
+            }
+          }
+          setShowBattleResultsModal(false);
+          setBattleResult(null);
+        }}
+      >
+        <View style={styles.battleResultsOverlay}>
+          <View style={[styles.battleResultsContent, { backgroundColor: colors.surface }]}>
+            <View style={styles.battleResultsHeader}>
+              <Trophy size={48} color={colors.primary} />
+              <Text style={[styles.battleResultsTitle, { color: colors.text }]}>Battle Results</Text>
+            </View>
+            
+            {battleResult && (
+              <>
+                <View style={[styles.battleResultsSummary, { backgroundColor: colors.background }]}>
+                  <Text style={[styles.battleResultsOpponent, { color: colors.text }]}>
+                    vs {battleResult.opponent?.username || 'Unknown'}
+                  </Text>
+                  
+                  <View style={[
+                    styles.battleResultsOutcome,
+                    { 
+                      backgroundColor: battleResult.winner_id === user?.id 
+                        ? colors.success 
+                        : battleResult.winner_id 
+                        ? colors.error 
+                        : colors.background
+                    }
+                  ]}>
+                    <Text style={[styles.battleResultsOutcomeText, { 
+                      color: battleResult.winner_id === user?.id || battleResult.winner_id 
+                        ? '#FFFFFF' 
+                        : colors.text 
+                    }]}>
+                      {battleResult.winner_id === user?.id 
+                        ? '🎉 You Won!' 
+                        : battleResult.winner_id 
+                        ? 'You Lost' 
+                        : 'Tie'}
+                    </Text>
+                  </View>
+                  
+                  {battleResult.challenger_score !== undefined && battleResult.opponent_score !== undefined && (
+                    <View style={{ marginTop: 16, alignItems: 'center' }}>
+                      <Text style={[styles.battleResultsDate, { color: colors.textSecondary }]}>
+                        Your Score: {battleResult.challenger_id === user?.id ? battleResult.challenger_score : battleResult.opponent_score}
+                      </Text>
+                      <Text style={[styles.battleResultsDate, { color: colors.textSecondary }]}>
+                        Opponent Score: {battleResult.challenger_id === user?.id ? battleResult.opponent_score : battleResult.challenger_score}
+                      </Text>
+                    </View>
+                  )}
+                  
+                  <Text style={[styles.battleResultsDate, { color: colors.textSecondary, marginTop: 12 }]}>
+                    {new Date(battleResult.completed_at || battleResult.created_at).toLocaleDateString()}
+                  </Text>
+                </View>
+                
+                <View style={styles.battleResultsActions}>
+                  <TouchableOpacity
+                    style={[styles.battleResultsButton, { backgroundColor: colors.primary }]}
+                    onPress={async () => {
+                      if (battleResult) {
+                        try {
+                          await markBattleResultsViewed(battleResult.id);
+                        } catch (error) {
+                          log.error('Failed to mark results viewed', error);
+                        }
+                      }
+                      setShowBattleResultsModal(false);
+                      setBattleResult(null);
+                      // Navigate to battle details or run detail
+                      if (battleResult.challenger_run_id && battleResult.challenger_id === user?.id) {
+                        router.push(`/run-detail?runId=${battleResult.challenger_run_id}`);
+                      } else if (battleResult.opponent_run_id && battleResult.opponent_id === user?.id) {
+                        router.push(`/run-detail?runId=${battleResult.opponent_run_id}`);
+                      }
+                    }}
+                  >
+                    <Text style={styles.battleResultsButtonText}>View Run</Text>
+                  </TouchableOpacity>
+                  
+                  <TouchableOpacity
+                    style={[styles.battleResultsButton, { backgroundColor: colors.secondary }]}
+                    onPress={async () => {
+                      if (battleResult) {
+                        try {
+                          await markBattleResultsViewed(battleResult.id);
+                        } catch (error) {
+                          log.error('Failed to mark results viewed', error);
+                        }
+                      }
+                      setShowBattleResultsModal(false);
+                      setBattleResult(null);
+                    }}
+                  >
+                    <Text style={[styles.battleResultsButtonText, { color: colors.text }]}>Close</Text>
+                  </TouchableOpacity>
+                </View>
+              </>
+            )}
+          </View>
+        </View>
+      </Modal>
+
       {/* Battle Type Selection Modal */}
       <Modal
         visible={showBattleTypeModal}

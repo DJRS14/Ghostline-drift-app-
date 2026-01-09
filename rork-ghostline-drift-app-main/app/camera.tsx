@@ -60,15 +60,8 @@ import { useTelemetryRecording } from '@/hooks/useTelemetryRecording';
 import { msToMph, radToDeg } from '@/utils/telemetry';
 import { saveRun } from '@/services/runStorage';
 import { MapView, Marker, Polyline, PROVIDER_GOOGLE, isMapAvailable } from '@/utils/maps';
-// Conditional import for expo-file-system (for saving videos permanently)
-let FileSystem: any;
-try {
-  FileSystem = require('expo-file-system');
-} catch (e) {
-  // expo-file-system not installed - videos will use temporary URIs
-  console.warn('expo-file-system not installed. Videos may not persist after app restart.');
-  FileSystem = null;
-}
+// Import expo-file-system for saving videos permanently
+import * as FileSystem from 'expo-file-system';
 
 const { width, height } = Dimensions.get('window');
 
@@ -462,38 +455,56 @@ export default function CameraScreen() {
             console.log('📹 Video promise resolved:', video);
             
             if (video && video.uri) {
-              // Copy video to permanent storage if FileSystem is available
-              if (FileSystem && FileSystem.documentDirectory) {
-                try {
-                  const videoFileName = `video_${Date.now()}.mp4`;
-                  const documentDir = FileSystem.documentDirectory || '';
-                  const permanentVideoUri = `${documentDir}${videoFileName}`;
-                  
-                  console.log('💾 Copying video to permanent storage...');
-                  console.log('   From:', video.uri);
-                  console.log('   To:', permanentVideoUri);
-                  
-                  // Copy the video file to document directory
-                  await FileSystem.copyAsync({
-                    from: video.uri,
-                    to: permanentVideoUri,
-                  });
-                  
-                  console.log('✅ Video copied to permanent storage:', permanentVideoUri);
-                  finalVideoUri = permanentVideoUri;
-                  setRecordingUri(permanentVideoUri);
-                } catch (copyError: any) {
-                  console.error('❌ Failed to copy video to permanent storage:', copyError);
-                  // Fall back to original URI if copy fails
-                  finalVideoUri = video.uri;
-                  setRecordingUri(video.uri);
-                  console.warn('⚠️ Using temporary video URI (may not persist):', video.uri);
+              // Copy video to permanent storage
+              try {
+                const videoFileName = `video_${Date.now()}.mp4`;
+                const documentDir = FileSystem.documentDirectory;
+                
+                if (!documentDir) {
+                  throw new Error('FileSystem documentDirectory not available');
                 }
-              } else {
-                // FileSystem not available, use original URI
+                
+                const permanentVideoUri = `${documentDir}${videoFileName}`;
+                
+                console.log('💾 Copying video to permanent storage...');
+                console.log('   From:', video.uri);
+                console.log('   To:', permanentVideoUri);
+                
+                // Ensure the directory exists
+                const dirInfo = await FileSystem.getInfoAsync(documentDir);
+                if (!dirInfo.exists) {
+                  await FileSystem.makeDirectoryAsync(documentDir, { intermediates: true });
+                }
+                
+                // Copy the video file to document directory
+                await FileSystem.copyAsync({
+                  from: video.uri,
+                  to: permanentVideoUri,
+                });
+                
+                // Verify the file was copied successfully
+                const copiedFileInfo = await FileSystem.getInfoAsync(permanentVideoUri);
+                if (!copiedFileInfo.exists) {
+                  throw new Error('Video file was not copied successfully - file does not exist after copy');
+                }
+                
+                console.log('✅ Video copied to permanent storage:', permanentVideoUri);
+                console.log('   File size:', copiedFileInfo.size, 'bytes');
+                console.log('   File exists:', copiedFileInfo.exists);
+                finalVideoUri = permanentVideoUri;
+                setRecordingUri(permanentVideoUri);
+              } catch (copyError: any) {
+                console.error('❌ Failed to copy video to permanent storage:', copyError);
+                console.error('   Error details:', copyError.message);
+                // Try to use original URI as fallback, but warn user
                 finalVideoUri = video.uri;
                 setRecordingUri(video.uri);
-                console.warn('⚠️ FileSystem not available, using temporary video URI:', video.uri);
+                Alert.alert(
+                  'Video Storage Warning',
+                  'Video was recorded but may not persist after app restart. The video file could not be copied to permanent storage.',
+                  [{ text: 'OK' }]
+                );
+                console.warn('⚠️ Using temporary video URI (may not persist):', video.uri);
               }
               
               // Clear the promise ref after successful resolution
@@ -503,25 +514,34 @@ export default function CameraScreen() {
               // Check if recordingUri was set by the promise handler
               if (recordingUri) {
                 // If we have a URI but it's not in documentDirectory, try to copy it
-                if (FileSystem && FileSystem.documentDirectory && recordingUri && !recordingUri.startsWith(FileSystem.documentDirectory)) {
+                if (recordingUri && !recordingUri.startsWith(FileSystem.documentDirectory)) {
                   try {
                     const videoFileName = `video_${Date.now()}.mp4`;
-                    const documentDir = FileSystem.documentDirectory || '';
+                    const documentDir = FileSystem.documentDirectory;
                     const permanentVideoUri = `${documentDir}${videoFileName}`;
+                    
                     await FileSystem.copyAsync({
                       from: recordingUri,
                       to: permanentVideoUri,
                     });
-                    finalVideoUri = permanentVideoUri;
-                    setRecordingUri(permanentVideoUri);
-                    console.log('✅ Copied existing recordingUri to permanent storage');
-                  } catch (copyError) {
+                    
+                    // Verify copy
+                    const fileInfo = await FileSystem.getInfoAsync(permanentVideoUri);
+                    if (fileInfo.exists) {
+                      finalVideoUri = permanentVideoUri;
+                      setRecordingUri(permanentVideoUri);
+                      console.log('✅ Copied existing recordingUri to permanent storage');
+                    } else {
+                      throw new Error('File does not exist after copy');
+                    }
+                  } catch (copyError: any) {
+                    console.error('Failed to copy existing URI:', copyError);
                     finalVideoUri = recordingUri;
                     console.log('✅ Using existing recordingUri from state:', recordingUri);
                   }
                 } else {
                   finalVideoUri = recordingUri;
-                  console.log('✅ Using existing recordingUri from state:', recordingUri);
+                  console.log('✅ Using existing recordingUri from state (already in documentDirectory):', recordingUri);
                 }
               }
               // Clear the promise ref
@@ -532,25 +552,34 @@ export default function CameraScreen() {
             // Check if recordingUri was set by the promise handler (might have resolved already)
             if (recordingUri) {
               // If we have a URI but it's not in documentDirectory, try to copy it
-              if (FileSystem && FileSystem.documentDirectory && recordingUri && !recordingUri.startsWith(FileSystem.documentDirectory)) {
+              if (recordingUri && !recordingUri.startsWith(FileSystem.documentDirectory)) {
                 try {
                   const videoFileName = `video_${Date.now()}.mp4`;
-                  const documentDir = FileSystem.documentDirectory || '';
+                  const documentDir = FileSystem.documentDirectory;
                   const permanentVideoUri = `${documentDir}${videoFileName}`;
+                  
                   await FileSystem.copyAsync({
                     from: recordingUri,
                     to: permanentVideoUri,
                   });
-                  finalVideoUri = permanentVideoUri;
-                  setRecordingUri(permanentVideoUri);
-                  console.log('✅ Copied existing recordingUri to permanent storage (promise resolved early)');
-                } catch (copyError) {
+                  
+                  // Verify copy
+                  const fileInfo = await FileSystem.getInfoAsync(permanentVideoUri);
+                  if (fileInfo.exists) {
+                    finalVideoUri = permanentVideoUri;
+                    setRecordingUri(permanentVideoUri);
+                    console.log('✅ Copied existing recordingUri to permanent storage (promise resolved early)');
+                  } else {
+                    throw new Error('File does not exist after copy');
+                  }
+                } catch (copyError: any) {
+                  console.error('Failed to copy existing URI (early):', copyError);
                   finalVideoUri = recordingUri;
                   console.log('✅ Using existing recordingUri (promise resolved early):', recordingUri);
                 }
               } else {
                 finalVideoUri = recordingUri;
-                console.log('✅ Using existing recordingUri (promise resolved early):', recordingUri);
+                console.log('✅ Using existing recordingUri (promise resolved early, already permanent):', recordingUri);
               }
             }
             // Clear the promise ref to prevent future issues
@@ -561,25 +590,34 @@ export default function CameraScreen() {
           // Still check if we have a recordingUri from a previous resolution
           if (recordingUri) {
             // If we have a URI but it's not in documentDirectory, try to copy it
-            if (FileSystem && FileSystem.documentDirectory && recordingUri && !recordingUri.startsWith(FileSystem.documentDirectory)) {
+            if (recordingUri && !recordingUri.startsWith(FileSystem.documentDirectory)) {
               try {
                 const videoFileName = `video_${Date.now()}.mp4`;
-                const documentDir = FileSystem.documentDirectory || '';
+                const documentDir = FileSystem.documentDirectory;
                 const permanentVideoUri = `${documentDir}${videoFileName}`;
+                
                 await FileSystem.copyAsync({
                   from: recordingUri,
                   to: permanentVideoUri,
                 });
-                finalVideoUri = permanentVideoUri;
-                setRecordingUri(permanentVideoUri);
-                console.log('✅ Copied existing recordingUri to permanent storage (no promise, but URI exists)');
-              } catch (copyError) {
+                
+                // Verify copy
+                const fileInfo = await FileSystem.getInfoAsync(permanentVideoUri);
+                if (fileInfo.exists) {
+                  finalVideoUri = permanentVideoUri;
+                  setRecordingUri(permanentVideoUri);
+                  console.log('✅ Copied existing recordingUri to permanent storage (no promise, but URI exists)');
+                } else {
+                  throw new Error('File does not exist after copy');
+                }
+              } catch (copyError: any) {
+                console.error('Failed to copy existing URI (no promise):', copyError);
                 finalVideoUri = recordingUri;
                 console.log('✅ Using existing recordingUri (no promise, but URI exists):', recordingUri);
               }
             } else {
               finalVideoUri = recordingUri;
-              console.log('✅ Using existing recordingUri (no promise, but URI exists):', recordingUri);
+              console.log('✅ Using existing recordingUri (no promise, already permanent):', recordingUri);
             }
           } else {
             console.warn('⚠️ No recording promise and no existing recordingUri');
@@ -1046,10 +1084,20 @@ export default function CameraScreen() {
                 style={styles.videoScrollContainer}
                 contentContainerStyle={{ paddingBottom: 20 }}
               >
-                {/* GPS Track Map Display */}
-                {gpsPoints.length > 0 && overlayOptions.gpsMap && (
+                {/* GPS Track Map Display - Show by default after recording */}
+                {gpsPoints.length > 0 && (
                   <View style={[styles.gpsMapContainer, { backgroundColor: colors.surface }]}>
-                    <Text style={[styles.gpsMapTitle, { color: colors.text }]}>GPS Track Map</Text>
+                    <View style={styles.gpsMapHeader}>
+                      <Text style={[styles.gpsMapTitle, { color: colors.text }]}>GPS Track Map</Text>
+                      <TouchableOpacity
+                        style={[styles.gpsMapToggle, { backgroundColor: overlayOptions.gpsMap ? colors.primary : colors.background }]}
+                        onPress={() => setOverlayOptions(prev => ({ ...prev, gpsMap: !prev.gpsMap }))}
+                      >
+                        <Text style={[styles.gpsMapToggleText, { color: overlayOptions.gpsMap ? '#FFFFFF' : colors.text }]}>
+                          {overlayOptions.gpsMap ? 'Hide on Video' : 'Show on Video'}
+                        </Text>
+                      </TouchableOpacity>
+                    </View>
                     {isMapAvailable() ? (
                       <View style={styles.gpsMapWrapper}>
                         <MapView
@@ -1165,6 +1213,51 @@ export default function CameraScreen() {
                         <Text style={[styles.videoPlayerNote, { color: colors.textSecondary, fontSize: 12, marginTop: 8 }]}>
                           No video available
                         </Text>
+                      )}
+                    </View>
+                  )}
+
+                  {/* GPS Map Overlay on Video */}
+                  {overlayOptions.gpsMap && gpsPoints.length > 1 && (
+                    <View style={styles.gpsMapOverlay}>
+                      {isMapAvailable() && MapView && (
+                        <MapView
+                          style={styles.gpsMapOverlayMap}
+                          provider={Platform.OS === 'android' ? PROVIDER_GOOGLE : undefined}
+                          initialRegion={calculateGpsMapRegion() || undefined}
+                          region={calculateGpsMapRegion() || undefined}
+                          mapType="standard"
+                          scrollEnabled={false}
+                          zoomEnabled={false}
+                          pitchEnabled={false}
+                          rotateEnabled={false}
+                          toolbarEnabled={false}
+                          showsUserLocation={false}
+                          showsMyLocationButton={false}
+                        >
+                          {Polyline && (
+                            <Polyline
+                              coordinates={gpsPoints.map(p => ({
+                                latitude: p.latitude,
+                                longitude: p.longitude,
+                              }))}
+                              strokeColor={colors.primary}
+                              strokeWidth={2}
+                            />
+                          )}
+                          {gpsPoints.length > 0 && Marker && (
+                            <Marker
+                              coordinate={gpsPoints[0]}
+                              pinColor="green"
+                            />
+                          )}
+                          {gpsPoints.length > 1 && Marker && (
+                            <Marker
+                              coordinate={gpsPoints[gpsPoints.length - 1]}
+                              pinColor="red"
+                            />
+                          )}
+                        </MapView>
                       )}
                     </View>
                   )}
@@ -1369,9 +1462,14 @@ export default function CameraScreen() {
                     </Text>
                   </TouchableOpacity>
                   
+                  <Text style={[styles.exportNote, { color: colors.textSecondary }]}>
+                    {user?.hasActiveSubscription 
+                      ? 'Pro users: Export at full recording quality (1080p) without watermark.'
+                      : 'Free users: Export at 720p with GHOSTLINE stamp. Upgrade to Pro for 1080p without stamp.'}
+                  </Text>
                   {!user?.hasActiveSubscription && (
-                    <Text style={[styles.exportNote, { color: colors.textSecondary }]}>
-                      Free users: 720p export with GHOSTLINE stamp. Upgrade to Pro for 1080p without stamp.
+                    <Text style={[styles.exportNote, { color: colors.warning || '#F59E0B', marginTop: 4, fontSize: 11 }]}>
+                      Note: Video quality processing will be applied in a future update.
                     </Text>
                   )}
                 </View>
@@ -1717,10 +1815,24 @@ const styles = StyleSheet.create({
     padding: 16,
     marginBottom: 16,
   },
+  gpsMapHeader: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    marginBottom: 12,
+  },
   gpsMapTitle: {
     fontSize: 18,
     fontWeight: '700',
-    marginBottom: 12,
+  },
+  gpsMapToggle: {
+    paddingHorizontal: 12,
+    paddingVertical: 6,
+    borderRadius: 8,
+  },
+  gpsMapToggleText: {
+    fontSize: 12,
+    fontWeight: '600',
   },
   gpsMapWrapper: {
     height: 200,
@@ -1745,6 +1857,23 @@ const styles = StyleSheet.create({
     fontSize: 10,
     marginTop: 4,
     fontFamily: Platform.OS === 'ios' ? 'Courier' : 'monospace',
+  },
+  gpsMapOverlay: {
+    position: 'absolute',
+    top: 16,
+    left: 16,
+    width: 120,
+    height: 120,
+    borderRadius: 8,
+    overflow: 'hidden',
+    borderWidth: 2,
+    borderColor: '#007AFF',
+    backgroundColor: 'rgba(0,0,0,0.8)',
+    zIndex: 100,
+  },
+  gpsMapOverlayMap: {
+    width: '100%',
+    height: '100%',
   },
   videoScrollContainer: {
     flex: 1,

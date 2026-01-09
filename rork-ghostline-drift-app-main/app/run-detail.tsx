@@ -44,7 +44,7 @@ export default function RunDetailScreen() {
   const { theme, user } = useAuth();
   const router = useRouter();
   const insets = useSafeAreaInsets();
-  const { runId } = useLocalSearchParams();
+  const { runId, ghostRuns: ghostRunsParam } = useLocalSearchParams();
   const { width } = useWindowDimensions();
   const currentTheme = (theme || 'dark') as 'light' | 'dark';
   const colors = Colors[currentTheme];
@@ -69,8 +69,17 @@ export default function RunDetailScreen() {
     if (runId && typeof runId === 'string') {
       loadRunData(runId);
       loadAvailableRuns(runId);
+      
+      // Load ghost runs from URL params if provided
+      if (ghostRunsParam && typeof ghostRunsParam === 'string') {
+        const ghostRunIds = ghostRunsParam.split(',').filter(id => id && id !== runId);
+        if (ghostRunIds.length > 0) {
+          setSelectedGhostRuns(ghostRunIds);
+          setShowGhostOverlay(true);
+        }
+      }
     }
-  }, [runId]);
+  }, [runId, ghostRunsParam]);
 
   // Load team tandem runs if this is a team tandem run
   useEffect(() => {

@@ -49,7 +49,7 @@ type Mode = 'solo' | 'battle' | 'tandem' | 'team_tandem' | null;
 export default function ScoringScreen() {
   const { theme, user } = useAuth();
   const router = useRouter();
-  const params = useLocalSearchParams<{ battleId?: string; tandemId?: string }>();
+  const params = useLocalSearchParams<{ battleId?: string; tandemId?: string; position?: 'lead' | 'chase'; teamSessionId?: string }>();
   const insets = useSafeAreaInsets();
   const { width } = useWindowDimensions();
   const currentTheme = (theme || 'dark') as 'light' | 'dark';
@@ -68,7 +68,8 @@ export default function ScoringScreen() {
   const [showPostRecordingMenu, setShowPostRecordingMenu] = useState(false);
   const currentBattleId = params?.battleId;
   const currentTandemId = params?.tandemId;
-  const currentTeamSessionId = (params as any)?.teamSessionId;
+  const currentTandemPosition = params?.position as 'lead' | 'chase' | undefined;
+  const currentTeamSessionId = params?.teamSessionId;
 
   const scoringMode: ScoringMode = selectedMode === 'solo' ? 'solo' 
     : selectedMode === 'battle' ? 'battle'
@@ -684,8 +685,28 @@ export default function ScoringScreen() {
         {selectedMode === 'tandem' && (
           <View style={[styles.infoCard, { backgroundColor: colors.surface }]}>
             <Text style={[styles.infoTitle, { color: colors.text }]}>Tandem Mode</Text>
+            {currentTandemPosition && (
+              <View style={[styles.positionBanner, { 
+                backgroundColor: currentTandemPosition === 'lead' ? colors.primary + '20' : colors.secondary + '20',
+                borderColor: currentTandemPosition === 'lead' ? colors.primary : colors.secondary,
+                borderWidth: 1,
+                marginBottom: 12,
+                padding: 12,
+                borderRadius: 8,
+              }]}>
+                <Text style={[styles.positionText, { 
+                  color: currentTandemPosition === 'lead' ? colors.primary : colors.secondary,
+                  fontSize: getResponsiveFontSize(14),
+                  fontWeight: '700',
+                }]}>
+                  Position: {currentTandemPosition.toUpperCase()}
+                </Text>
+              </View>
+            )}
             <Text style={[styles.infoText, { color: colors.textSecondary }]}>
               Tandem mode requires a layout selection and auto-start. Head-to-head drift competition with another driver.
+              {currentTandemPosition === 'lead' && ' You are the lead driver - set the pace!'}
+              {currentTandemPosition === 'chase' && ' You are the chase driver - follow the lead closely!'}
             </Text>
             {!selectedLayout && (
               <Text style={[styles.warningText, { color: colors.warning, marginTop: 8 }]}>
@@ -1373,6 +1394,13 @@ const styles = StyleSheet.create({
   gpsStatusText: {
     fontSize: 12,
     fontWeight: '600',
+    textAlign: 'center',
+  },
+  positionBanner: {
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  positionText: {
     textAlign: 'center',
   },
   controlsContainer: {

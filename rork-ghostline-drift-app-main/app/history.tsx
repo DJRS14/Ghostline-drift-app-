@@ -28,6 +28,7 @@ import {
   Video,
   Swords,
   Users,
+  Ghost,
 } from 'lucide-react-native';
 import { useAuth } from '@/contexts/AuthContext';
 import Colors from '@/constants/colors';
@@ -51,6 +52,8 @@ export default function HistoryScreen() {
   const [runs, setRuns] = useState<StoredRun[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [showFilterModal, setShowFilterModal] = useState(false);
+  const [ghostMode, setGhostMode] = useState(false);
+  const [selectedGhostRuns, setSelectedGhostRuns] = useState<string[]>([]);
   const [filters, setFilters] = useState({
     layoutName: false,
     liveTelemetry: false,
@@ -224,20 +227,61 @@ export default function HistoryScreen() {
 
   return (
     <View style={[styles.container, { backgroundColor: colors.background }]}>
-      {/* Filter Button */}
+      {/* Header with Filter and GHOST Mode */}
       <View style={[styles.filterHeader, { paddingTop: insets.top + 16, paddingHorizontal: 16, paddingBottom: 8 }]}>
         <Text style={[styles.headerTitle, { color: colors.text }]}>Run History</Text>
-        <TouchableOpacity
-          style={[styles.filterButton, { backgroundColor: colors.surface }]}
-          onPress={() => setShowFilterModal(true)}
-        >
-          <Filter size={20} color={colors.text} />
-          <Text style={[styles.filterButtonText, { color: colors.text }]}>Filter</Text>
-          {Object.values(filters).some(v => v === true) && (
-            <View style={[styles.filterBadge, { backgroundColor: colors.primary }]} />
-          )}
-        </TouchableOpacity>
+        <View style={styles.headerButtons}>
+          <TouchableOpacity
+            style={[
+              styles.ghostModeButton, 
+              { 
+                backgroundColor: ghostMode ? colors.primary : colors.surface,
+                marginRight: 8,
+              }
+            ]}
+            onPress={() => {
+              setGhostMode(!ghostMode);
+              if (!ghostMode) {
+                setSelectedGhostRuns([]);
+              }
+            }}
+          >
+            <Ghost size={20} color={ghostMode ? '#FFFFFF' : colors.text} />
+            <Text style={[styles.ghostModeButtonText, { color: ghostMode ? '#FFFFFF' : colors.text }]}>
+              GHOST
+            </Text>
+            {ghostMode && selectedGhostRuns.length > 0 && (
+              <View style={[styles.ghostBadge, { backgroundColor: '#FFFFFF' }]}>
+                <Text style={[styles.ghostBadgeText, { color: colors.primary }]}>
+                  {selectedGhostRuns.length}/3
+                </Text>
+              </View>
+            )}
+          </TouchableOpacity>
+          <TouchableOpacity
+            style={[styles.filterButton, { backgroundColor: colors.surface }]}
+            onPress={() => setShowFilterModal(true)}
+          >
+            <Filter size={20} color={colors.text} />
+            <Text style={[styles.filterButtonText, { color: colors.text }]}>Filter</Text>
+            {Object.values(filters).some(v => v === true) && (
+              <View style={[styles.filterBadge, { backgroundColor: colors.primary }]} />
+            )}
+          </TouchableOpacity>
+        </View>
       </View>
+
+      {/* GHOST Mode Instructions */}
+      {ghostMode && (
+        <View style={[styles.ghostModeBanner, { backgroundColor: colors.primary, marginHorizontal: 16, marginBottom: 8 }]}>
+          <Text style={[styles.ghostModeBannerText, { color: '#FFFFFF' }]}>
+            {selectedGhostRuns.length === 0 
+              ? 'Select up to 3 runs to compare GPS tracks'
+              : `Selected ${selectedGhostRuns.length} run${selectedGhostRuns.length > 1 ? 's' : ''}. ${selectedGhostRuns.length < 3 ? 'Select more or tap a selected run to view.' : 'Tap a selected run to view with GHOST overlay.'}`
+            }
+          </Text>
+        </View>
+      )}
 
       <ScrollView
         contentContainerStyle={[styles.scrollContent, { paddingBottom: insets.bottom + 16 }]}
@@ -282,15 +326,59 @@ export default function HistoryScreen() {
                   styles.runCard,
                   { 
                     backgroundColor: colors.surface,
-                    borderColor: selectedRun === run.id ? colors.primary : 'transparent',
+                    borderColor: ghostMode && selectedGhostRuns.includes(run.id) 
+                      ? colors.primary 
+                      : selectedRun === run.id 
+                      ? colors.primary 
+                      : 'transparent',
+                    borderWidth: ghostMode && selectedGhostRuns.includes(run.id) ? 3 : 1,
                   },
                 ]}
                 onPress={() => {
-                  // Navigate to detailed run view
-                  router.push({
-                    pathname: '/run-detail',
-                    params: { runId: run.id },
-                  });
+                  if (ghostMode) {
+                    // GHOST Mode: Toggle selection
+                    if (selectedGhostRuns.includes(run.id)) {
+                      // Deselect
+                      setSelectedGhostRuns(prev => prev.filter(id => id !== run.id));
+                    } else if (selectedGhostRuns.length >= 3) {
+                      // Limit reached
+                      Alert.alert('Limit Reached', 'You can select up to 3 runs for GHOST overlay.');
+                    } else {
+                      // Select
+                      setSelectedGhostRuns(prev => [...prev, run.id]);
+                    }
+                  } else {
+                    // Normal mode: Navigate to detailed run view
+                    if (selectedGhostRuns.length > 0) {
+                      // If we have ghost runs selected, navigate with them
+                      router.push({
+                        pathname: '/run-detail',
+                        params: { 
+                          runId: run.id,
+                          ghostRuns: selectedGhostRuns.filter(id => id !== run.id).join(','),
+                        },
+                      });
+                    } else {
+                      router.push({
+                        pathname: '/run-detail',
+                        params: { runId: run.id },
+                      });
+                    }
+                  }
+                }}
+                onLongPress={() => {
+                  // Long press in GHOST mode: Navigate to first selected run with others as ghosts
+                  if (ghostMode && selectedGhostRuns.length > 0) {
+                    const firstRunId = selectedGhostRuns[0];
+                    const otherGhostRuns = selectedGhostRuns.slice(1).join(',');
+                    router.push({
+                      pathname: '/run-detail',
+                      params: { 
+                        runId: firstRunId,
+                        ghostRuns: otherGhostRuns,
+                      },
+                    });
+                  }
                 }}
                 activeOpacity={0.7}
               >
@@ -649,6 +737,47 @@ const styles = StyleSheet.create({
   headerTitle: {
     fontSize: 24,
     fontWeight: '700',
+  },
+  headerButtons: {
+    flexDirection: 'row',
+    alignItems: 'center',
+  },
+  ghostModeButton: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+    paddingHorizontal: 12,
+    paddingVertical: 8,
+    borderRadius: 10,
+    position: 'relative',
+  },
+  ghostModeButtonText: {
+    fontSize: 14,
+    fontWeight: '600',
+  },
+  ghostBadge: {
+    position: 'absolute',
+    top: 4,
+    right: 4,
+    width: 20,
+    height: 20,
+    borderRadius: 10,
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  ghostBadgeText: {
+    fontSize: 10,
+    fontWeight: '700',
+  },
+  ghostModeBanner: {
+    padding: 12,
+    borderRadius: 10,
+    marginBottom: 8,
+  },
+  ghostModeBannerText: {
+    fontSize: 13,
+    fontWeight: '600',
+    textAlign: 'center',
   },
   filterButton: {
     flexDirection: 'row',

@@ -209,6 +209,9 @@ export default function SightLapScreen() {
     if (selectedZoneType === 'start_line' || selectedZoneType === 'finish_line' || selectedZoneType === 'grid_box') {
       setSelectedZoneType(null);
     }
+    
+    // Provide user feedback
+    log.info('Zone marked successfully', { type: selectedZoneType, totalZones: zones.length + 1 });
   };
 
   const handleMapPress = (event: any) => {
@@ -223,12 +226,25 @@ export default function SightLapScreen() {
       return;
     }
     
-    const { coordinate } = event.nativeEvent;
-    if (coordinate) {
+    // Handle different event structures from react-native-maps
+    const coordinate = event.nativeEvent?.coordinate || event.nativeEvent?.coordinate || event.coordinate;
+    
+    if (coordinate && coordinate.latitude !== undefined && coordinate.longitude !== undefined) {
       log.info('Zone click', { type: selectedZoneType, lat: coordinate.latitude, lng: coordinate.longitude });
       handleZoneClick(coordinate.latitude, coordinate.longitude);
+      
+      // Provide visual feedback (optional haptic feedback)
+      if (Platform.OS !== 'web') {
+        try {
+          const Haptics = require('expo-haptics').default;
+          Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+        } catch (e) {
+          // Haptics not available, ignore
+        }
+      }
     } else {
-      log.warn('Map press event missing coordinate', event.nativeEvent);
+      log.warn('Map press event missing coordinate', { event: event.nativeEvent, fullEvent: event });
+      Alert.alert('Error', 'Could not get coordinates from map tap. Please try again.');
     }
   };
 
@@ -443,12 +459,23 @@ export default function SightLapScreen() {
               <Text style={[styles.mapTitle, { color: colors.text }]}>GPS Track Map</Text>
               {savedLayoutId && (
                 <TouchableOpacity
-                  style={[styles.likeButton, { backgroundColor: hasLiked ? colors.error : colors.background }]}
+                  style={[
+                    styles.likeButton, 
+                    { 
+                      backgroundColor: hasLiked ? colors.error : colors.primary,
+                      opacity: hasLiked ? 0.7 : 1,
+                    }
+                  ]}
                   onPress={handleLikeLayout}
                   disabled={hasLiked}
+                  activeOpacity={0.7}
                 >
-                  <Heart size={18} color={hasLiked ? '#FFFFFF' : colors.text} fill={hasLiked ? '#FFFFFF' : 'none'} />
-                  <Text style={[styles.likeButtonText, { color: hasLiked ? '#FFFFFF' : colors.text }]}>
+                  <Heart 
+                    size={18} 
+                    color={hasLiked ? '#FFFFFF' : '#FFFFFF'} 
+                    fill={hasLiked ? '#FFFFFF' : 'none'} 
+                  />
+                  <Text style={[styles.likeButtonText, { color: '#FFFFFF' }]}>
                     {layoutLikes}
                   </Text>
                 </TouchableOpacity>
@@ -471,6 +498,8 @@ export default function SightLapScreen() {
                 zoomEnabled={true}
                 pitchEnabled={false}
                 rotateEnabled={false}
+                loadingEnabled={true}
+                loadingIndicatorColor={colors.primary}
               >
                 {/* GPS Track Line */}
                 {gpsPoints.length > 1 && Polyline && (
