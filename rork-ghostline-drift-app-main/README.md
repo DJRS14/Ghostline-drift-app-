@@ -1,11 +1,43 @@
-# Welcome to your Rork app
+# Ghostline Drift App
 
 ## Project info
 
-This is a native cross-platform mobile app created with [Rork](https://rork.com)
+This is a native cross-platform mobile app for drift racing with telemetry tracking, scoring, and social features.
 
-**Platform**: Native iOS & Android app, exportable to web
-**Framework**: Expo Router + React Native
+**Platform**: Native iOS & Android app, exportable to web  
+**Framework**: Expo Router + React Native  
+**Backend**: Supabase (PostgreSQL)
+
+## 👥 For Developers
+
+**New to the project?** Start here:
+1. Read [DEVELOPER_SETUP.md](./DEVELOPER_SETUP.md) for complete setup instructions
+2. Review [CONTRIBUTING.md](./CONTRIBUTING.md) for development workflow
+3. Check [API_DOCUMENTATION.md](./API_DOCUMENTATION.md) for API reference
+
+**Quick Start:**
+```bash
+git clone <repository-url>
+cd ghostline-drift-app
+bun install
+cp .env.example .env
+# Edit .env with your Supabase credentials
+bun run start
+```
+
+## 🔐 Environment Setup
+
+**IMPORTANT:** This project requires environment variables for Supabase configuration.
+
+1. Copy `.env.example` to `.env`
+2. Get your Supabase credentials from [Supabase Dashboard](https://supabase.com/dashboard)
+3. Add them to `.env`:
+   ```env
+   EXPO_PUBLIC_SUPABASE_URL=https://your-project.supabase.co
+   EXPO_PUBLIC_SUPABASE_ANON_KEY=your-anon-key-here
+   ```
+
+**Never commit `.env` to version control!**
 
 ## How can I edit this code?
 

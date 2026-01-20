@@ -11,8 +11,20 @@
 import { createClient } from '@supabase/supabase-js';
 
 // Supabase Configuration
-const SUPABASE_URL = process.env.EXPO_PUBLIC_SUPABASE_URL || 'https://ughnnvfmunsusonselqe.supabase.co';
-const SUPABASE_ANON_KEY = process.env.EXPO_PUBLIC_SUPABASE_ANON_KEY || 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InVnaG5udmZtdW5zdXNvbnNlbHFlIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NjU0NzIzNzUsImV4cCI6MjA4MTA0ODM3NX0.SH-gkrtRH7rl_ubE_MLR0XSXFtWJyjCtS52sHwz61yY';
+// IMPORTANT: Never commit API keys to version control!
+// Use environment variables or a secure secrets management system
+const SUPABASE_URL = process.env.EXPO_PUBLIC_SUPABASE_URL;
+const SUPABASE_ANON_KEY = process.env.EXPO_PUBLIC_SUPABASE_ANON_KEY;
+
+// Validate that required environment variables are set
+if (!SUPABASE_URL || !SUPABASE_ANON_KEY) {
+  throw new Error(
+    'Missing Supabase configuration. Please set the following environment variables:\n' +
+    '  - EXPO_PUBLIC_SUPABASE_URL\n' +
+    '  - EXPO_PUBLIC_SUPABASE_ANON_KEY\n\n' +
+    'See .env.example for setup instructions.'
+  );
+}
 
 // Create Supabase client
 export const supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
