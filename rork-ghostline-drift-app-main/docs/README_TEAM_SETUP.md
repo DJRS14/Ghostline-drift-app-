@@ -81,10 +81,10 @@ bun run start
 
 ## 📚 Documentation Files
 
-- **`DEVELOPER_SETUP.md`** - Complete setup guide
-- **`CONTRIBUTING.md`** - Development workflow
-- **`TEAM_ACCESS.md`** - Team-specific guide for 24/7 access
-- **`SETUP_CHECKLIST.md`** - Step-by-step checklist
+- **`docs/DEVELOPER_SETUP.md`** - Complete setup guide
+- **`docs/CONTRIBUTING.md`** - Development workflow
+- **`docs/TEAM_ACCESS.md`** - Team-specific guide for 24/7 access
+- **`docs/SETUP_CHECKLIST.md`** - Step-by-step checklist
 - **`API_DOCUMENTATION.md`** - API reference
 
 ## ⚠️ Important Notes
@@ -96,8 +96,8 @@ bun run start
 
 ## 🆘 Need Help?
 
-- Check `DEVELOPER_SETUP.md` for detailed instructions
-- Check `TEAM_ACCESS.md` for team workflow
+- Check `docs/DEVELOPER_SETUP.md` for detailed instructions
+- Check `docs/TEAM_ACCESS.md` for team workflow
 - Create GitHub Issue for questions
 - Contact project maintainers
 

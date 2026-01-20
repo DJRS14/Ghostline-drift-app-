@@ -11,8 +11,8 @@ This is a native cross-platform mobile app for drift racing with telemetry track
 ## 👥 For Developers
 
 **New to the project?** Start here:
-1. Read [DEVELOPER_SETUP.md](./DEVELOPER_SETUP.md) for complete setup instructions
-2. Review [CONTRIBUTING.md](./CONTRIBUTING.md) for development workflow
+1. Read [docs/DEVELOPER_SETUP.md](./docs/DEVELOPER_SETUP.md) for complete setup instructions
+2. Review [docs/CONTRIBUTING.md](./docs/CONTRIBUTING.md) for development workflow
 3. Check [API_DOCUMENTATION.md](./API_DOCUMENTATION.md) for API reference
 
 **Quick Start:**

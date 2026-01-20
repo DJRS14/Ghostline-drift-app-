@@ -237,7 +237,7 @@ Use GitHub Issues to report bugs:
 
 ## 📞 Getting Help
 
-- **Documentation** - Check `/docs` folder
+- **Documentation** - Check `docs/` folder
 - **GitHub Issues** - Search existing issues
 - **Team Chat** - (Add your team communication channel)
 - **Code Review** - Ask questions in PR comments

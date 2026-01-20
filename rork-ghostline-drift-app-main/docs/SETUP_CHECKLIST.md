@@ -111,9 +111,9 @@ Use this checklist to ensure your development environment is properly configured
 
 - [ ] **Core Documentation Read**
   - [ ] `README.md` - Project overview
-  - [ ] `DEVELOPER_SETUP.md` - Setup instructions
-  - [ ] `CONTRIBUTING.md` - Development workflow
-  - [ ] `TEAM_ACCESS.md` - Team-specific guide
+  - [ ] `docs/DEVELOPER_SETUP.md` - Setup instructions
+  - [ ] `docs/CONTRIBUTING.md` - Development workflow
+  - [ ] `docs/TEAM_ACCESS.md` - Team-specific guide
 
 - [ ] **Technical Documentation**
   - [ ] `API_DOCUMENTATION.md` - API reference
@@ -171,10 +171,10 @@ Once all items above are checked, you're ready to contribute!
 
 ### Quick Reference
 
-- **Setup issues?** → See `DEVELOPER_SETUP.md`
-- **Workflow questions?** → See `CONTRIBUTING.md`
+- **Setup issues?** → See `docs/DEVELOPER_SETUP.md`
+- **Workflow questions?** → See `docs/CONTRIBUTING.md`
 - **API questions?** → See `API_DOCUMENTATION.md`
-- **Team access?** → See `TEAM_ACCESS.md`
+- **Team access?** → See `docs/TEAM_ACCESS.md`
 
 ---
 

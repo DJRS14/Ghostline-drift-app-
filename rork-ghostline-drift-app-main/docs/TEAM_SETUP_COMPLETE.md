@@ -13,11 +13,11 @@ Your project is now configured for 24/7 access by an overseas development team. 
 
 ### 📚 Documentation Created
 
-1. **`DEVELOPER_SETUP.md`** - Complete step-by-step setup guide
-2. **`CONTRIBUTING.md`** - Development workflow and guidelines
-3. **`TEAM_ACCESS.md`** - 24/7 team access guide with timezone considerations
-4. **`SETUP_CHECKLIST.md`** - Verification checklist for new developers
-5. **`README_TEAM_SETUP.md`** - Quick reference for team setup
+1. **`docs/DEVELOPER_SETUP.md`** - Complete step-by-step setup guide
+2. **`docs/CONTRIBUTING.md`** - Development workflow and guidelines
+3. **`docs/TEAM_ACCESS.md`** - 24/7 team access guide with timezone considerations
+4. **`docs/SETUP_CHECKLIST.md`** - Verification checklist for new developers
+5. **`docs/README_TEAM_SETUP.md`** - Quick reference for team setup
 6. **Updated `README.md`** - Added developer section and environment setup
 
 ### 🔧 GitHub Configuration
@@ -35,7 +35,7 @@ Your project is now configured for 24/7 access by an overseas development team. 
 
 ### 📝 Environment Configuration
 
-- ✅ **`.env.example` template** - (Create manually if needed, see `README_TEAM_SETUP.md`)
+- ✅ **`.env.example` template** - (Create manually if needed, see `docs/README_TEAM_SETUP.md`)
 - ✅ **`.gitignore`** - Already configured to ignore `.env`
 - ✅ **Environment variable validation** - App validates required vars on startup
 
@@ -110,9 +110,9 @@ Provide team members with:
    - Or: Instructions to create their own Supabase project for development
 
 3. **Documentation links:**
-   - Point them to `DEVELOPER_SETUP.md` first
-   - Then `TEAM_ACCESS.md` for workflow
-   - `SETUP_CHECKLIST.md` for verification
+   - Point them to `docs/DEVELOPER_SETUP.md` first
+   - Then `docs/TEAM_ACCESS.md` for workflow
+   - `docs/SETUP_CHECKLIST.md` for verification
 
 ### 5. Test the Setup
 
@@ -197,9 +197,9 @@ Your setup is successful when:
 If team members have issues:
 
 1. **Check documentation first:**
-   - `DEVELOPER_SETUP.md` - Setup issues
-   - `TEAM_ACCESS.md` - Workflow questions
-   - `CONTRIBUTING.md` - Development process
+   - `docs/DEVELOPER_SETUP.md` - Setup issues
+   - `docs/TEAM_ACCESS.md` - Workflow questions
+   - `docs/CONTRIBUTING.md` - Development process
 
 2. **Create GitHub Issue:**
    - Use appropriate template

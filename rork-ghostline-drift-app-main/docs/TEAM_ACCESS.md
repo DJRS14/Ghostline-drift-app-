@@ -76,8 +76,8 @@ EXPO_PUBLIC_SUPABASE_ANON_KEY=your-anon-key-here
   - [ ] Can sign up/login in app
 
 - [ ] **Documentation Review**
-  - [ ] Read `DEVELOPER_SETUP.md`
-  - [ ] Read `CONTRIBUTING.md`
+  - [ ] Read `docs/DEVELOPER_SETUP.md`
+  - [ ] Read `docs/CONTRIBUTING.md`
   - [ ] Read `API_DOCUMENTATION.md`
   - [ ] Understand project structure
 
@@ -311,8 +311,8 @@ You're successfully contributing when:
 ## 🆘 Getting Help
 
 1. **Check documentation first:**
-   - `DEVELOPER_SETUP.md`
-   - `CONTRIBUTING.md`
+   - `docs/DEVELOPER_SETUP.md`
+   - `docs/CONTRIBUTING.md`
    - `API_DOCUMENTATION.md`
 
 2. **Search existing issues:**

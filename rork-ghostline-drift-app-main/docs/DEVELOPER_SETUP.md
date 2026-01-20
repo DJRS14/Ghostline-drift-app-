@@ -275,7 +275,7 @@ After setup is complete:
 
 2. **Review documentation:**
    - `README.md` - Project overview
-   - `CONTRIBUTING.md` - Development workflow
+   - `docs/CONTRIBUTING.md` - Development workflow
    - `API_DOCUMENTATION.md` - API reference
 
 3. **Pick a first task:**
@@ -285,7 +285,7 @@ After setup is complete:
 
 ## 🆘 Getting Help
 
-- **Documentation:** Check `/docs` folder
+- **Documentation:** Check `docs/` folder
 - **GitHub Issues:** Search existing issues
 - **Team:** Contact via (add your team communication method)
 - **Expo Docs:** [docs.expo.dev](https://docs.expo.dev)
