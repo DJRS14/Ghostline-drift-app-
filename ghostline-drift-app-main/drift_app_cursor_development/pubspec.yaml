@@ -1,0 +1,28 @@
+name: drift_app_cursor_development
+description: Drift App - Core drift engine, local recording, replay, .glcrun export/import. Phase 1, no backend.
+publish_to: 'none'
+version: 1.0.0+1
+
+environment:
+  sdk: ^3.5.0
+
+dependencies:
+  flutter:
+    sdk: flutter
+  cupertino_icons: ^1.0.8
+  sensors_plus: ^7.0.0
+  geolocator: ^13.0.2
+  path_provider: ^2.1.5
+  path: ^1.9.0
+  uuid: ^4.5.1
+  archive: ^4.0.2
+  intl: ^0.19.0
+  permission_handler: ^11.3.1
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^5.0.0
+
+flutter:
+  uses-material-design: true
