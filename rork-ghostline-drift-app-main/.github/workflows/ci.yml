@@ -1,0 +1,88 @@
+name: CI
+
+on:
+  push:
+    branches: [ main, develop ]
+  pull_request:
+    branches: [ main, develop ]
+
+jobs:
+  lint:
+    name: Lint and Type Check
+    runs-on: ubuntu-latest
+    
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+      
+      - name: Setup Bun
+        uses: oven-sh/setup-bun@v1
+        with:
+          bun-version: latest
+      
+      - name: Install dependencies
+        run: bun install
+      
+      - name: Run linter
+        run: bun run lint
+      
+      - name: Type check
+        run: bunx tsc --noEmit
+
+  build:
+    name: Build Check
+    runs-on: ubuntu-latest
+    
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+      
+      - name: Setup Bun
+        uses: oven-sh/setup-bun@v1
+        with:
+          bun-version: latest
+      
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      
+      - name: Install dependencies
+        run: bun install
+      
+      - name: Check environment variables
+        run: |
+          if [ -z "$EXPO_PUBLIC_SUPABASE_URL" ]; then
+            echo "⚠️ EXPO_PUBLIC_SUPABASE_URL not set (expected for CI)"
+          fi
+      
+      - name: Verify project structure
+        run: |
+          test -f package.json || exit 1
+          test -f app.json || exit 1
+          test -f tsconfig.json || exit 1
+          echo "✅ Project structure is valid"
+
+  security:
+    name: Security Check
+    runs-on: ubuntu-latest
+    
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+      
+      - name: Check for hardcoded secrets
+        run: |
+          # Check for common secret patterns
+          if grep -r "eyJ[A-Za-z0-9_-]*\.[A-Za-z0-9_-]*\.[A-Za-z0-9_-]*" --include="*.ts" --include="*.tsx" --include="*.js" --exclude-dir=node_modules .; then
+            echo "⚠️ Potential JWT token found in code. Please use environment variables."
+            exit 1
+          fi
+          
+          # Check for hardcoded API keys
+          if grep -r "https://.*\.supabase\.co" --include="*.ts" --include="*.tsx" --exclude-dir=node_modules . | grep -v ".env.example" | grep -v "process.env"; then
+            echo "⚠️ Hardcoded Supabase URL found. Please use environment variables."
+            exit 1
+          fi
+          
+          echo "✅ No hardcoded secrets detected"
